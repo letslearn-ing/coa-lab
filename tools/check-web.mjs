@@ -1,5 +1,6 @@
 // 网站版（dist-web/，lab.letslearn.ing）的检查：在无界面 Chrome 里打开、自动操作，逐项打印结果。
 // 用法：先 npm run build，再 node tools/check-web.mjs [截图目录]
+//       查线上的：LAB_URL=https://lab.letslearn.ing/ node tools/check-web.mjs [截图目录]（不用本机的 dist-web/）
 // 查：不加载 B 站 SDK、不请求别的网址；标题和“← LetsLearning”；看得见的文字里没有“B 站”；
 //     保存到文件 → 从文件打开，电路原样回来；坏文件打不开、也不弄坏已有项目；手机上返回入口在屏幕里；没有脚本报错。
 // Chrome 用本机装的（新版无界面模式），用临时的空白配置；别的位置用环境变量 CHROME 指定。
@@ -17,7 +18,8 @@ fs.mkdirSync(outDir, {recursive: true});
 const chrome =
   process.env.CHROME ??
   ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
-if (!fs.existsSync(path.join(dist, 'index.html'))) {
+const labUrl = process.env.LAB_URL;
+if (!labUrl && !fs.existsSync(path.join(dist, 'index.html'))) {
   console.error('没有 dist-web/：先 npm run build');
   process.exit(2);
 }
@@ -43,8 +45,8 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(200, {'Content-Type': types[path.extname(file)] ?? 'application/octet-stream'}).end(fs.readFileSync(file));
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
+if (!labUrl) await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = labUrl ? new URL(labUrl).href : `http://127.0.0.1:${server.address().port}/`;
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'coa-lab-web-chrome-'));
 const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'coa-lab-web-dl-'));
@@ -200,7 +202,7 @@ check('没有脚本报错', errors.length === 0, errors.slice(0, 3).join(' | '))
 page.ws.close();
 top.ws.close();
 browser.kill();
-server.close();
+if (!labUrl) server.close();
 await wait(500);
 for (const d of [profile, downloads]) {
   try {
