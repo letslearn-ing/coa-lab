@@ -1,0 +1,25 @@
+{
+  "name": "coa-lab",
+  "private": true,
+  "version": "1.0.0",
+  "description": "计组模拟实验室：在浏览器里从 0 搭电路（《从0开始的计算机组成原理》的配套实验室）",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs --web",
+    "build:toy": "node build.mjs",
+    "typecheck": "tsc -p .",
+    "test": "node tools/sim-test.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run build:toy"
+  },
+  "dependencies": {
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.186.0",
+    "esbuild": "0.28.1",
+    "typescript": "5.9.3"
+  }
+}

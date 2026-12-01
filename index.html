@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>计组模拟实验室<!--web--> · LetsLearning<!--/web--></title>
+<!--toy-->    <script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+<!--/toy--><!--web-->    <meta name="description" content="在浏览器里从 0 搭电路：电池、开关、灯泡、继电器，三维的模拟实验室。《从0开始的计算机组成原理》的配套实验室。" />
+    <meta name="theme-color" content="#000000" />
+<!--/web-->    <!--CSS-->
+  </head>
+  <body>
+    <div id="app">
+      <header id="toolbar">
+<!--web-->        <a class="back" href="https://letslearn.ing/" title="回到 LetsLearning 首页">← LetsLearning</a>
+<!--/web-->        <div class="brand"><span class="dot"></span>计组模拟实验室</div>
+        <div class="tools">
+          <button id="btn-projects" class="tb proj" aria-haspopup="menu" aria-expanded="false"><span class="proj-k">项目</span><span id="proj-name"></span><span class="caret">▾</span></button>
+          <span class="sep"></span>
+          <select id="sel-example" class="tb" title="打开一个示例电路（可以撤销）">
+            <option value="">示例电路</option>
+          </select>
+          <button id="btn-clear" class="tb">清空</button>
+          <span class="sep"></span>
+          <button id="btn-current" class="tb chip" title="导线上显示电流的小亮点">电流</button>
+          <button id="btn-labels" class="tb chip" title="显示元器件的名字">名字</button>
+          <button id="btn-keys" class="tb" title="快捷键一览（?）">快捷键</button>
+          <button id="btn-help" class="tb" title="操作说明">?</button>
+        </div>
+      </header>
+      <aside id="palette">
+        <div class="side-title">元器件</div>
+        <div id="palette-list"></div>
+      </aside>
+      <main id="stage">
+        <div id="canvas"></div>
+        <div id="labels"></div>
+        <div id="wire-handles"></div>
+        <div id="part-bar" hidden></div>
+        <div id="view-bar"></div>
+        <div id="hint"></div>
+      </main>
+      <aside id="panel">
+        <div class="side-title"><span id="panel-title">属性</span><button id="panel-close" class="x" title="取消选中">×</button></div>
+        <div id="panel-body"></div>
+      </aside>
+      <footer id="status">
+        <span id="status-count"></span>
+        <span id="status-cloud"></span>
+      </footer>
+    </div>
+    <div id="help">
+      <div class="help-card">
+        <button class="help-close x">×</button>
+        <h2>怎么用</h2>
+        <table>
+          <tr><td>放元器件</td><td>从左边拖到画布上；点一下就放在画面中间</td></tr>
+          <tr><td>接线</td><td>从一个接线柱拖到另一个接线柱；或者点一个、再点另一个</td></tr>
+          <tr><td>挪位置</td><td>按住元器件拖动；拖回左边的元器件栏（手机上是下面）松手就删掉</td></tr>
+          <tr><td>合上 / 断开开关</td><td>双击开关，或者选中以后按 Enter，或者点它上方的按钮</td></tr>
+          <tr><td>导线</td><td>点一下选中：上方有颜色、重置走线、删除；线上的空心 + 拖出来加拐点，实心的拐点拖动改走线、双击删掉</td></tr>
+          <tr><td>吸附</td><td>画布下方的"吸附"（默认开）：挪元器件、拖拐点时吸到网格，并和别的元器件、接线柱对齐，出现粉色虚线辅助线；拖动时按住 Alt 临时不吸</td></tr>
+          <tr><td>选中以后</td><td>元器件上方有一排按钮：左转、右转、合上 / 断开（开关）、复制、删除</td></tr>
+          <tr><td>平移画布</td><td>按住空格拖动（指针变成小手）；或者选画布下方的抓手（H），回到选择按 V</td></tr>
+          <tr><td>缩放</td><td>滚轮：以指针所在的地方为中心缩放；或者画布下方的 − / +</td></tr>
+          <tr><td>看全部</td><td>A，或者画布下方的按钮</td></tr>
+          <tr><td>我的项目</td><td>顶部左边的"项目"菜单：新建、打开、重命名、复制、保存、删除。<!--toy-->登录 B 站时存到云端，换设备也能打开<!--/toy--><!--web-->还能保存到文件、从文件打开：项目存在这台设备的浏览器里，换设备时用文件带过去<!--/web-->；打开示例不会盖掉你的项目，改了示例会存成新项目</td></tr>
+          <tr><td>快捷键</td><td>顶部"快捷键"按钮，或者按 ?</td></tr>
+          <tr><td>转镜头</td><td>三维：空白处左键拖动（右键拖动也是平移）；2.5D 不能转。手机：单指转（抓手时单指平移），双指缩放、平移</td></tr>
+        </table>
+        <p class="note">电学参数（电池内阻、灯丝电阻、继电器的吸合电流等）是给模拟用的设定值，可以在属性里改；灯丝电阻当成不变（真的灯丝越热电阻越大）。</p>
+      </div>
+    </div>
+    <div id="shortcuts" class="modal">
+      <div class="help-card">
+        <button class="help-close x">×</button>
+        <h2>快捷键</h2>
+        <div id="shortcuts-body"></div>
+      </div>
+    </div>
+    <div id="proj-menu" class="dd" role="menu" hidden>
+      <button data-m="new" role="menuitem">新建项目…</button>
+      <button data-m="open" role="menuitem">打开项目…</button>
+      <div class="dd-sep"></div>
+      <button data-m="rename" role="menuitem">重命名…</button>
+      <button data-m="dup" role="menuitem">复制一份</button>
+      <button data-m="save" role="menuitem">保存<kbd id="kbd-save"></kbd></button>
+      <div class="dd-sep"></div>
+      <button data-m="del" role="menuitem" class="dd-del">删除这个项目…</button>
+      <div id="proj-menu-foot" class="dd-foot"></div>
+    </div>
+    <div id="dlg" class="modal">
+      <form class="help-card dlg-card" id="dlg-form">
+        <h2 id="dlg-title"></h2>
+        <p id="dlg-text" class="dlg-text"></p>
+        <input id="dlg-input" class="proj-input" maxlength="30" autocomplete="off" />
+        <div class="dlg-btns">
+          <button type="button" class="tb" id="dlg-cancel">取消</button>
+          <button type="submit" class="tb accent" id="dlg-ok">确定</button>
+        </div>
+      </form>
+    </div>
+    <div id="trash"><div class="trash-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A.5.5 0 0 1 9.5 4h5a.5.5 0 0 1 .5.5V7"/></svg><span>松手删除</span></div></div>
+    <div id="tip" role="tooltip"></div>
+    <div id="projects" class="modal">
+      <div class="help-card proj-card">
+        <button class="help-close x">×</button>
+        <h2>打开项目</h2>
+        <div id="proj-cloud" class="proj-cloud"></div>
+        <button id="proj-new" class="tb accent">＋ 新建项目…</button>
+        <div id="proj-list"></div>
+<!--toy-->        <p class="note">改了电路会自动保存：先存在这台设备上，停 20 秒、切到后台、或者点"项目"菜单里的"保存"（⌘S / Ctrl+S）时存到 B 站云端。</p>
+<!--/toy--><!--web-->        <p class="note">改了电路会自动保存在这台设备的浏览器里。换设备、或者清理浏览器之前，用"项目"菜单里的"保存到文件"存一份，以后用"从文件打开"接着搭。</p>
+<!--/web-->      </div>
+    </div>
+    <div id="fatal" hidden></div>
+    <!--JS-->
+  </body>
+</html>
