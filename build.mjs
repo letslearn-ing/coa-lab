@@ -5,6 +5,7 @@
 // 资源都用相对路径（Toy 的页面在 /toy/<slug>/ 下面；网站版放在哪个路径下都能打开）。
 // index.html 里用注释标出两个版本不同的地方：<!--toy-->…<!--/toy--> 只留给 Toy 版，<!--web-->…<!--/web--> 只留给网站版。
 // 代码里用 __WEB__ 区分（打包时换成 true / false，用不到的分支会被删掉）。
+// 网站版还要 web-public/ 里的文件（网站图标，和 letslearn.ing 一样），原样拷到 dist-web/ 根目录；Toy 版不要。
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,3 +67,4 @@ fs.mkdirSync(dist, {recursive: true});
 const result = await esbuild.build(opts);
 fs.writeFileSync(path.join(dist, 'meta.json'), JSON.stringify(result.metafile));
 html();
+if (web) fs.cpSync(path.join(here, 'web-public'), dist, {recursive: true});
